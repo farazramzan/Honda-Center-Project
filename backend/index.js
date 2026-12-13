@@ -16,6 +16,7 @@ import returnproductroutes from './routes/Return.js'
 import cashloans from './routes/CashLoan.js'
 import ReportsRoutes from './routes/Reports.js'
 import adminUpdateRoute from './routes/admin.js'
+import ProductsImport from './routes/productImport.js'
 
 const app=express()
 app.use(cors())
@@ -25,6 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 
 
 app.use('/auth',authRoutes)
+app.use("/ProductsImport", ProductsImport);  // for import bunch of products at Once
 app.use('/User',UserRoutes)
 app.use('/Sales',SaleRoutes)
 app.use('/Products',ProductCrudRoutes)

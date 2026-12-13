@@ -28,8 +28,9 @@ const db = mysql2.createPool({
   database: process.env.DB_NAME || 'project101',
   port: Number(process.env.DB_PORT) || 3306,
   waitForConnections: true,
+    allowPublicKeyRetrieval: true,
   connectionLimit: 10,
-  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+  // ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 })
 
 export default db

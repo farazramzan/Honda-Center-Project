@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import RegisterProductDialog from "../../components/dialogs/RegisterProductDialog";
 import { Link } from "react-router-dom";
 import UpdateProductDialog from "../../components/dialogs/UpdateProductDialog";
-
+import ImportProductsButton from "../../components/admin/ImportProductsButton";
 // ─── Config ─────────────────────────────────────────────────────────────────
 const API = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -26,7 +26,7 @@ const highlight = (text, search) => {
   const escaped = escapeHtml(text);
   return escaped.replace(
     new RegExp(`(${escapeRegex(escapeHtml(safe))})`, "gi"),
-    '<mark class="bg-yellow-200 rounded-sm px-0.5">$1</mark>'
+    '<mark class="bg-yellow-200 rounded-sm px-0.5">$1</mark>',
   );
 };
 
@@ -47,15 +47,15 @@ const buildPageRange = (current, total) => {
 // ─── Component ───────────────────────────────────────────────────────────────
 
 const Home = () => {
-  const [open, setOpen]             = useState(false);
-  const [data, setData]             = useState([]);
-  const [search, setSearch]         = useState("");
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState([]);
+  const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [total, setTotal]           = useState(0);
-  const [loading, setLoading]       = useState(false);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(null); // product id pending delete
-  const [error, setError]           = useState("");
+  const [error, setError] = useState("");
   const [editId, setEditId] = useState(null);
 
   const LIMIT = 10;
@@ -66,10 +66,9 @@ const Home = () => {
     setLoading(true);
     setError("");
     try {
-      const { data: res } = await axios.get(
-        `${API}/Products/getdata`,
-        { params: { page, limit: LIMIT, search: searchText } }
-      );
+      const { data: res } = await axios.get(`${API}/Products/getdata`, {
+        params: { page, limit: LIMIT, search: searchText },
+      });
       setData(res.data);
       setTotalPages(res.totalPages);
       setCurrentPage(res.page);
@@ -121,7 +120,6 @@ const Home = () => {
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <div className="p-6 max-w-screen-xl mx-auto">
-
       {/* ── Header row ── */}
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -130,10 +128,10 @@ const Home = () => {
             {total} product{total !== 1 ? "s" : ""} total
           </p>
         </div>
+        <ImportProductsButton onImported={() => loadProducts(1, search)} />
         <button
           onClick={() => setOpen(true)}
-          className="bg-red-600 hover:bg-red-700 active:scale-95 transition text-white px-4 py-2 rounded-lg text-sm font-medium shadow"
-        >
+          className="bg-red-600 hover:bg-red-700 active:scale-95 transition text-white px-4 py-2 rounded-lg text-sm font-medium shadow">
           + Add New Product
         </button>
       </div>
@@ -149,21 +147,22 @@ const Home = () => {
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-2xl p-6 w-80">
-            <h2 className="text-lg font-semibold text-gray-800 mb-2">Delete Product?</h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-2">
+              Delete Product?
+            </h2>
             <p className="text-sm text-gray-500 mb-6">
-              This action cannot be undone. The product will be permanently removed.
+              This action cannot be undone. The product will be permanently
+              removed.
             </p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 rounded-lg border text-sm text-gray-600 hover:bg-gray-50 transition"
-              >
+                className="px-4 py-2 rounded-lg border text-sm text-gray-600 hover:bg-gray-50 transition">
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition"
-              >
+                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">
                 Yes, Delete
               </button>
             </div>
@@ -219,18 +218,21 @@ const Home = () => {
               data.map((d) => (
                 <tr
                   key={d.Product_Id}
-                  className="border-b border-gray-100 hover:bg-red-50 transition-colors"
-                >
+                  className="border-b border-gray-100 hover:bg-red-50 transition-colors">
                   <td className="px-4 py-3 text-gray-400 font-mono text-xs">
                     #{d.Product_Id}
                   </td>
                   <td
                     className="px-4 py-3 text-gray-600"
-                    dangerouslySetInnerHTML={{ __html: highlight(d.Product_Key, search) }}
+                    dangerouslySetInnerHTML={{
+                      __html: highlight(d.Product_Key, search),
+                    }}
                   />
                   <td
                     className="px-4 py-3 font-semibold text-gray-800"
-                    dangerouslySetInnerHTML={{ __html: highlight(d.Product_Name, search) }}
+                    dangerouslySetInnerHTML={{
+                      __html: highlight(d.Product_Name, search),
+                    }}
                   />
                   <td className="px-4 py-3 text-right text-green-600 font-bold">
                     Rs. {Number(d.Product_Price).toLocaleString()}
@@ -240,22 +242,19 @@ const Home = () => {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2 justify-center">
-                    <button
-  onClick={() => setEditId(d.Product_Id)}
-  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md text-xs font-medium transition"
->
-  Edit
-</button>
+                      <button
+                        onClick={() => setEditId(d.Product_Id)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md text-xs font-medium transition">
+                        Edit
+                      </button>
                       <button
                         onClick={() => confirmDelete(d.Product_Id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-xs font-medium transition"
-                      >
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-xs font-medium transition">
                         Delete
                       </button>
                       <button
                         onClick={() => console.log("Sell:", d)}
-                        className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-xs font-medium transition"
-                      >
+                        className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-xs font-medium transition">
                         Sell
                       </button>
                     </div>
@@ -273,14 +272,15 @@ const Home = () => {
           <button
             disabled={currentPage === 1}
             onClick={() => goTo(currentPage - 1)}
-            className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed transition"
-          >
+            className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
             ← Prev
           </button>
 
           {pageRange.map((p, i) =>
             p === "..." ? (
-              <span key={`ellipsis-${i}`} className="px-2 text-gray-400 text-sm select-none">
+              <span
+                key={`ellipsis-${i}`}
+                className="px-2 text-gray-400 text-sm select-none">
                 …
               </span>
             ) : (
@@ -291,28 +291,26 @@ const Home = () => {
                   currentPage === p
                     ? "bg-red-600 text-white shadow"
                     : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                }`}
-              >
+                }`}>
                 {p}
               </button>
-            )
+            ),
           )}
 
           <button
             disabled={currentPage === totalPages}
             onClick={() => goTo(currentPage + 1)}
-            className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed transition"
-          >
+            className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
             Next →
           </button>
         </div>
       )}
       <UpdateProductDialog
-  productId={editId}
-  isOpen={!!editId}
-  onClose={() => setEditId(null)}
-  onUpdated={() => loadProducts(currentPage, search)}
-/>
+        productId={editId}
+        isOpen={!!editId}
+        onClose={() => setEditId(null)}
+        onUpdated={() => loadProducts(currentPage, search)}
+      />
     </div>
   );
 };
